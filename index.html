@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobriety Accountability App</title>
+    <style>
+        /* Mobile-first CSS */
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom, #f0f8ff, #e6e6fa);
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #ccc;
+        }
+        #counter {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        #counter h2 {
+            margin: 0;
+            color: #4caf50; /* Green for success */
+        }
+        #milestone {
+            font-size: 1.2em;
+            color: #2196f3; /* Blue for info */
+            margin-top: 10px;
+        }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        nav button {
+            flex: 1;
+            margin: 5px;
+            padding: 10px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        nav button:hover {
+            background: #1976d2;
+        }
+        .tab {
+            display: none;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s;
+        }
+        #checkin {
+            display: block;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin: 10px 0 5px;
+        }
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        button[type="submit"] {
+            margin-top: 20px;
+            padding: 10px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button[type="submit"]:hover {
+            background: #388e3c;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            background: #f9f9f9;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+        #coping-suggest {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff9c4;
+            border: 1px solid #ffeb3b; /* Yellow for warning */
+            border-radius: 4px;
+        }
+        .mood-bar {
+            height: 20px;
+            margin: 5px 0;
+            color: white;
+            padding: 5px;
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+        /* Accessibility: High contrast */
+        :focus {
+            outline: 2px solid #2196f3;
+        }
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* Desktop adjustments */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 800px;
+            }
+            nav {
+                justify-content: center;
+            }
+            nav button {
+                flex: none;
+                margin: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sobriety Accountability</h1>
+            <div id="counter">
+                <h2>Sober Days: <span id="sober-days">0</span></h2>
+                <p>Last Check-in: <span id="last-checkin">None</span></p>
+                <div id="milestone"></div>
+            </div>
+        </header>
+        <nav>
+            <button onclick="showTab('checkin')">Check-In</button>
+            <button onclick="showTab('contacts')">Contacts</button>
+            <button onclick="showTab('privacy')">Privacy</button>
+            <button onclick="showTab('coping')">Coping Strategies</button>
+            <button onclick="showTab('progress')">Progress</button>
+        </nav>
+        <section id="checkin" class="tab">
+            <form id="checkin-form">
+                <label for="mood">Mood:</label>
+                <select id="mood" name="mood" aria-label="Select your mood">
+                    <option value="great">😊 Great</option>
+                    <option value="good">🙂 Good</option>
+                    <option value="neutral">😐 Neutral</option>
+                    <option value="sad">😔 Sad</option>
+                    <option value="anxious">😟 Anxious</option>
+                    <option value="angry">😠 Angry</option>
+                    <option value="overwhelmed">😩 Overwhelmed</option>
+                </select>
+                <label for="craving">Craving Intensity (1-10):</label>
+                <input type="range" id="craving" name="craving" min="1" max="10" value="1" aria-label="Craving intensity slider">
+                <span id="craving-value">1</span>
+                <fieldset>
+                    <legend>Substance Use Today:</legend>
+                    <label><input type="radio" name="used" value="no" checked> No</label>
+                    <label><input type="radio" name="used" value="yes"> Yes</label>
+                </fieldset>
+                <label for="activities">Activities that helped today:</label>
+                <input type="text" id="activities" name="activities">
+                <label for="notes">Personal Notes:</label>
+                <textarea id="notes" name="notes"></textarea>
+                <button type="submit">Submit Check-In</button>
+            </form>
+            <div id="coping-suggest" style="display: none;">
+                <h3>High Craving Detected - Remember, Cravings Are Temporary (15-30 min)</h3>
+                <ul>
+                    <li>Physical activity: Go for a walk or do some exercises to release endorphins.</li>
+                    <li>Call a support contact: Reach out to someone in your network for encouragement.</li>
+                    <li>Mindfulness/breathing: Try 4-7-8 breathing - inhale 4s, hold 7s, exhale 8s.</li>
+                    <li>Music or podcast: Listen to something uplifting to distract positively.</li>
+                    <li>Hydration & healthy snack: Drink water or eat fruit to nourish your body.</li>
+                    <li>Journaling prompts: Write about what you're grateful for today.</li>
+                    <li>Cold shower: A quick cold shower can reset your mindset.</li>
+                    <li>Engaging hobby/game: Do something fun like reading or playing a game.</li>
+                </ul>
+            </div>
+        </section>
+        <section id="contacts" class="tab" style="display: none;">
+            <h2>Accountability Contacts</h2>
+            <form id="add-contact">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required aria-label="Contact name">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" aria-label="Contact email">
+                <label for="phone">Phone:</label>
+                <input type="tel" id="phone" name="phone" aria-label="Contact phone">
+                <label for="relationship">Relationship:</label>
+                <select id="relationship" name="relationship" aria-label="Relationship type">
+                    <option value="sponsor">Sponsor</option>
+                    <option value="therapist">Therapist</option>
+                    <option value="family">Family</option>
+                    <option value="friend">Friend</option>
+                </select>
+                <label><input type="checkbox" name="missed" checked> Notify on missed check-ins</label>
+                <label><input type="checkbox" name="relapse" checked> Notify on relapse</label>
+                <label><input type="checkbox" name="milestones" checked> Notify on milestones</label>
+                <button type="submit">Add Contact</button>
+            </form>
+            <ul id="contacts-list"></ul>
+        </section>
+        <section id="privacy" class="tab" style="display: none;">
+            <h2>Privacy Controls</h2>
+            <p>We respect your privacy. You control what is shared. Data is stored locally for this demo; use a secure backend for production.</p>
+            <form id="privacy-form">
+                <label><input type="checkbox" name="notifyMissed"> Enable notifications for missed check-ins</label>
+                <label for="relapseNotify">Relapse Notification:</label>
+                <select id="relapseNotify" name="relapseNotify">
+                    <option value="immediate">Immediate</option>
+                    <option value="summary">Summary Only</option>
+                    <option value="silent">Silent</option>
+                </select>
+                <label><input type="checkbox" name="shareMood"> Share mood with contacts</label>
+                <label><input type="checkbox" name="shareCraving"> Share craving level with contacts</label>
+                <label><input type="checkbox" name="shareNotes"> Share personal notes with contacts</label>
+                <button type="submit">Save Settings</button>
+            </form>
+            <button onclick="exportData()">Export Data (JSON)</button>
+            <button onclick="deleteData()">Delete All Data</button>
+        </section>
+        <section id="coping" class="tab" style="display: none;">
+            <h2>Smart Coping Strategies</h2>
+            <p>Cravings are normal and temporary—most pass in 15-30 minutes. Here's some evidence-based ways to manage them with compassion for yourself.</p>
+            <ul>
+                <li>Physical activity: Go for a walk or do some exercises to release endorphins.</li>
+                <li>Call a support contact: Reach out to someone in your network for encouragement.</li>
+                <li>Mindfulness/breathing: Try 4-7-8 breathing - inhale 4s, hold 7s, exhale 8s.</li>
+                <li>Music or podcast: Listen to something uplifting to distract positively.</li>
+                <li>Hydration & healthy snack: Drink water or eat fruit to nourish your body.</li>
+                <li>Journaling prompts: Write about what you're grateful for today.</li>
+                <li>Cold shower: A quick cold shower can reset your mindset.</li>
+                <li>Engaging hobby/game: Do something fun like reading or playing a game.</li>
+            </ul>
+        </section>
+        <section id="progress" class="tab" style="display: none;">
+            <h2>Progress Tracking & Analytics</h2>
+            <div>
+                <p>Total Check-ins Completed: <span id="total-checkins">0</span></p>
+                <p>Learning Moments (Relapses): <span id="relapse-count">0</span></p>
+                <p>Average Craving Level: <span id="avg-craving">0</span></p>
+            </div>
+            <h3>Mood Distribution</h3>
+            <div id="mood-dist"></div>
+            <h3>Check-In History</h3>
+            <ul id="history-list"></ul>
+            <button onclick="startFresh()">Start Fresh (Reset Counter)</button>
+        </section>
+    </div>
+    <script>
+        // Data management
+        const DATA_KEY = 'sobrietyAppData';
+        let data;
+
+        /**
+         * Initializes default data structure.
+         * @returns {Object} Default app data.
+         */
+        function initData() {
+            return {
+                soberDays: 0,
+                startDate: new Date().toISOString().split('T')[0],
+                lastCheckInDate: null,
+                checkInHistory: [],
+                contacts: [],
+                privacySettings: {
+                    notifyMissed: true,
+                    relapseNotify: 'immediate',
+                    shareMood: false,
+                    shareCraving: false,
+                    shareNotes: false
+                },
+                relapseCount: 0
+            };
+        }
+
+        // Load data from localStorage or initialize
+        function loadData() {
+            const stored = localStorage.getItem(DATA_KEY);
+            data = stored ? JSON.parse(stored) : initData();
+        }
+
+        // Save data to localStorage
+        // In production, replace with API calls to a backend like Firebase, PostgreSQL, or MongoDB for secure, persistent storage.
+        function saveData() {
+            localStorage.setItem(DATA_KEY, JSON.stringify(data));
+        }
+
+        // Update sobriety counter display and check for milestones
+        function updateCounter() {
+            // Calculate current sober days based on startDate
+            const now = new Date();
+            const start = new Date(data.startDate);
+            data.soberDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+            document.getElementById('sober-days').textContent = data.soberDays;
+            document.getElementById('last-checkin').textContent = data.lastCheckInDate ? new Date(data.lastCheckInDate).toLocaleString() : 'None';
+
+            // Check for milestones
+            const milestoneDiv = document.getElementById('milestone');
+            const milestones = [1, 7, 30, 100, 365, 1000];
+            if (milestones.includes(data.soberDays)) {
+                const message = `🎉 You Did It! ${getMilestoneMessage(data.soberDays)} This is incredible progress. You're rebuilding your life one day at a time. Be proud.`;
+                milestoneDiv.textContent = message;
+
+                // Notify contacts if enabled
+                data.contacts.forEach(contact => {
+                    if (contact.prefs.milestones) {
+                        console.log(`Milestone notification for ${contact.name}: ${message}`);
+                        // Integration: call sendEmail(contact.email, 'Milestone Achieved', message);
+                        // Or sendSMS(contact.phone, message);
+                        // For custom webhook: fetch('/webhook', {method: 'POST', body: JSON.stringify({type: 'milestone', days: data.soberDays})});
+                    }
+                });
+            } else {
+                milestoneDiv.textContent = '';
+            }
+        }
+
+        // Get milestone-specific message
+        function getMilestoneMessage(days) {
+            const msgs = {
+                1: '1 Day Milestone!',
+                7: '1 Week Milestone!',
+                30: '1 Month Milestone!',
+                100: '100 Days Milestone!',
+                365: '1 Year Milestone!',
+                1000: '1000 Days Milestone!'
+            };
+            return msgs[days] || '';
+        }
+
+        // Check for missed check-ins on load
+        // Note: This is client-side for demo. For production, use backend scheduled tasks (e.g., cron job or AWS Lambda) to check user lastCheckInDate daily and trigger notifications.
+        function checkForMissedCheckIns() {
+            if (!data.lastCheckInDate) return;
+            const last = new Date(data.lastCheckInDate);
+            const now = new Date();
+            const timeDiff = now - last;
+            const missedDays = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+            if (missedDays > 0) {
+                if (missedDays === 1) {
+                    alert('💭 Gentle Reminder\n\nYou missed yesterday\'s check-in. Staying accountable is a key part of your recovery.\n\nCheck in when you get a moment—even if it\'s late. We\'re here for you.');
+                } else if (missedDays > 1) {
+                    alert(`⚠️ WARNING: Multiple Check-Ins Missed\n\nIt\'s been ${missedDays} days since your last check-in. Your support network is being notified so you have the help you need.\n\nIf you\'re struggling, reach out NOW. Professional support is available.`);
+                    // Escalate to contacts if enabled
+                    if (data.privacySettings.notifyMissed) {
+                        data.contacts.forEach(contact => {
+                            if (contact.prefs.missed) {
+                                const message = getMissedAlertMessage(missedDays);
+                                console.log(`Missed check-in notification for ${contact.name}: ${message}`);
+                                // Integration example:
+                                // sendSMS(contact.phone, message); // Where sendSMS is a function using Twilio client.
+                                // sendEmail(contact.email, 'Missed Check-Ins Alert', message); // Using SendGrid.
+                                // For webhook: fetch('/webhook', {method: 'POST', body: JSON.stringify({type: 'missed', days: missedDays})});
+                            }
+                        });
+                    }
+                }
+            }
+        }
+
+        // Get missed alert message template
+        function getMissedAlertMessage(days) {
+            return `⚠️ WARNING: Multiple Check-Ins Missed\n\nIt\'s been ${days} days since [User]\'s last check-in. They may need your support.\n\nPlease reach out and encourage them to check in.`;
+        }
+
+        // Handle daily check-in submission
+        function handleCheckIn(e) {
+            e.preventDefault();
+            const form = e.target;
+            const checkIn = {
+                date: new Date().toISOString(),
+                mood: form.mood.value,
+                craving: parseInt(form.craving.value),
+                used: form.used.value === 'yes',
+                activities: form.activities.value,
+                notes: form.notes.value
+            };
+
+            // Input validation
+            if (isNaN(checkIn.craving) || checkIn.craving < 1 || checkIn.craving > 10) {
+                alert('Invalid craving level.');
+                return;
+            }
+
+            data.checkInHistory.push(checkIn);
+            data.lastCheckInDate = checkIn.date;
+
+            if (checkIn.used) {
+                // Relapse handling
+                data.relapseCount++;
+                data.soberDays = 0;
+                data.startDate = new Date().toISOString().split('T')[0];
+                alert('🚨 Relapse Reported\n\nThis is a learning moment, not a failure. Let\'s start fresh.\nYour support network is being notified if enabled.');
+                console.log('Relapse logged for pattern analysis.');
+
+                // Trigger immediate notification if enabled
+                if (data.privacySettings.relapseNotify === 'immediate') {
+                    data.contacts.forEach(contact => {
+                        if (contact.prefs.relapse) {
+                            const message = getRelapseAlertMessage(checkIn);
+                            console.log(`Relapse notification for ${contact.name}: ${message}`);
+                            // Integration:
+                            // sendSMS(contact.phone, message);
+                            // sendEmail(contact.email, 'Relapse Alert', message);
+                            // Webhook: fetch('/webhook', {method: 'POST', body: JSON.stringify({type: 'relapse', checkIn})});
+                        }
+                    });
+                }
+            } else {
+                alert('✅ Great job today! Keep going.');
+            }
+
+            // Show coping if high craving
+            document.getElementById('coping-suggest').style.display = checkIn.craving >= 7 ? 'block' : 'none';
+
+            // Update UI and save
+            updateCounter();
+            saveData();
+            renderProgress();
+            form.reset();
+            form.craving.value = 1;
+            document.getElementById('craving-value').textContent = 1;
+        }
+
+        // Get relapse alert message template
+        function getRelapseAlertMessage(checkIn) {
+            let msg = `🚨 Important: Your Support Is Needed\n\n[User] has reported a relapse in their sobriety journey. This is a critical moment where compassion and support are essential.\n`;
+            if (data.privacySettings.shareMood) msg += `Mood: ${checkIn.mood}\n`;
+            if (data.privacySettings.shareCraving) msg += `Craving Level: ${checkIn.craving}\n`;
+            if (data.privacySettings.shareNotes) msg += `Personal Notes: ${checkIn.notes}\n`;
+            msg += `\nRESPONSE SUGGESTIONS:\n- Listen without judgment\n- Encourage immediate professional support\n- Remind them one moment doesn't define their journey\n- Help identify the trigger\n\nYour support matters. Reach out now.`;
+            return msg;
+        }
+
+        // Handle adding contact
+        function handleAddContact(e) {
+            e.preventDefault();
+            const form = e.target;
+            const contact = {
+                name: form.name.value.trim(),
+                email: form.email.value.trim(),
+                phone: form.phone.value.trim(),
+                relationship: form.relationship.value,
+                prefs: {
+                    missed: form.missed.checked,
+                    relapse: form.relapse.checked,
+                    milestones: form.milestones.checked
+                }
+            };
+
+            // Validation
+            if (!contact.name) {
+                alert('Name is required.');
+                return;
+            }
+
+            data.contacts.push(contact);
+            saveData();
+            renderContacts();
+            form.reset();
+        }
+
+        // Render contacts list
+        function renderContacts() {
+            const list = document.getElementById('contacts-list');
+            list.innerHTML = '';
+            data.contacts.forEach((contact, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    ${contact.name} (${contact.relationship}) - Email: ${contact.email || 'N/A'}, Phone: ${contact.phone || 'N/A'}
+                    <br>Prefs: Missed: ${contact.prefs.missed ? 'Yes' : 'No'}, Relapse: ${contact.prefs.relapse ? 'Yes' : 'No'}, Milestones: ${contact.prefs.milestones ? 'Yes' : 'No'}
+                    <button onclick="removeContact(${index})">Remove</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // Remove contact
+        function removeContact(index) {
+            data.contacts.splice(index, 1);
+            saveData();
+            renderContacts();
+        }
+
+        // Render privacy settings
+        function renderPrivacy() {
+            const form = document.getElementById('privacy-form');
+            form.notifyMissed.checked = data.privacySettings.notifyMissed;
+            form.relapseNotify.value = data.privacySettings.relapseNotify;
+            form.shareMood.checked = data.privacySettings.shareMood;
+            form.shareCraving.checked = data.privacySettings.shareCraving;
+            form.shareNotes.checked = data.privacySettings.shareNotes;
+        }
+
+        // Handle privacy settings save
+        function handlePrivacySave(e) {
+            e.preventDefault();
+            const form = e.target;
+            data.privacySettings = {
+                notifyMissed: form.notifyMissed.checked,
+                relapseNotify: form.relapseNotify.value,
+                shareMood: form.shareMood.checked,
+                shareCraving: form.shareCraving.checked,
+                shareNotes: form.shareNotes.checked
+            };
+            saveData();
+            alert('Privacy settings saved.');
+        }
+
+        // Export data as JSON
+        function exportData() {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sobriety-data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Delete all data with confirmation
+        function deleteData() {
+            if (confirm('Are you sure you want to delete all data? This cannot be undone.')) {
+                if (confirm('Confirm deletion?')) {
+                    localStorage.removeItem(DATA_KEY);
+                    data = initData();
+                    saveData();
+                    updateCounter();
+                    renderContacts();
+                    renderPrivacy();
+                    renderProgress();
+                    alert('All data deleted.');
+                }
+            }
+        }
+
+        // Render progress dashboard
+        function renderProgress() {
+            document.getElementById('total-checkins').textContent = data.checkInHistory.length;
+            document.getElementById('relapse-count').textContent = data.relapseCount;
+
+            // Average craving
+            const cravings = data.checkInHistory.map(h => h.craving);
+            const avg = cravings.length ? (cravings.reduce((a, b) => a + b, 0) / cravings.length).toFixed(1) : 0;
+            document.getElementById('avg-craving').textContent = avg;
+
+            // Mood distribution (simple bar chart)
+            const moods = {};
+            data.checkInHistory.forEach(h => {
+                moods[h.mood] = (moods[h.mood] || 0) + 1;
+            });
+            const distDiv = document.getElementById('mood-dist');
+            distDiv.innerHTML = '';
+            Object.keys(moods).forEach(mood => {
+                const percentage = data.checkInHistory.length ? (moods[mood] / data.checkInHistory.length * 100) : 0;
+                const bar = document.createElement('div');
+                bar.className = 'mood-bar';
+                bar.style.width = `${percentage}%`;
+                bar.style.backgroundColor = getMoodColor(mood);
+                bar.textContent = `${mood}: ${moods[mood]} (${percentage.toFixed(1)}%)`;
+                distDiv.appendChild(bar);
+            });
+
+            // History list
+            const histList = document.getElementById('history-list');
+            histList.innerHTML = '';
+            data.checkInHistory.forEach(h => {
+                const li = document.createElement('li');
+                li.innerHTML = `${new Date(h.date).toLocaleString()} - Mood: ${h.mood}, Craving: ${h.craving}, Used: ${h.used ? '🚨' : '✅'}, Activities: ${h.activities || 'None'}, Notes: ${h.notes || 'None'}`;
+                histList.appendChild(li);
+            });
+        }
+
+        // Get color for mood bar
+        function getMoodColor(mood) {
+            const colors = {
+                great: '#4caf50',
+                good: '#8bc34a',
+                neutral: '#ffc107',
+                sad: '#2196f3',
+                anxious: '#ff9800',
+                angry: '#f44336',
+                overwhelmed: '#9c27b0'
+            };
+            return colors[mood] || '#607d8b';
+        }
+
+        // Reset counter without counting as relapse
+        function startFresh() {
+            if (confirm('Reset sobriety counter to 0? This does not count as a relapse and keeps your history intact.')) {
+                data.soberDays = 0;
+                data.startDate = new Date().toISOString().split('T')[0];
+                saveData();
+                updateCounter();
+            }
+        }
+
+        // Tab navigation
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            document.getElementById(tabId).style.display = 'block';
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            loadData();
+            checkForMissedCheckIns();
+            updateCounter();
+            renderContacts();
+            renderPrivacy();
+            renderProgress();
+
+            // Form event listeners
+            document.getElementById('checkin-form').addEventListener('submit', handleCheckIn);
+            document.getElementById('add-contact').addEventListener('submit', handleAddContact);
+            document.getElementById('privacy-form').addEventListener('submit', handlePrivacySave);
+
+            // Craving slider real-time value
+            const slider = document.getElementById('craving');
+            const valueSpan = document.getElementById('craving-value');
+            slider.addEventListener('input', () => {
+                valueSpan.textContent = slider.value;
+            });
+        });
+    </script>
+</body>
+</html>
